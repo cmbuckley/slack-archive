@@ -16,24 +16,27 @@ export async function downloadUser(
   item: Message | any,
   users: Users
 ): Promise<User | null> {
-  if (!item.user) return null;
+  const identifier = item.user || item.bot_id,
+    identifierType = (item.user ? 'user' : 'bot');
+
+  if (!identifier) return null;
 
   // If we already have this user *and* downloaded them before,
   // return cached version
-  if (users[item.user] && usersRefetchedThisRun.includes(item.user))
-    return users[item.user];
+  if (users[identifier] && usersRefetchedThisRun.includes(identifier))
+    return users[identifier];
 
-  const spinner = ora(`Downloading info for user ${item.user}...`).start();
-  const user = (item.user === 'U00') ? {} as User : (
-      await getWebClient().users.info({
-        user: item.user,
+  const spinner = ora(`Downloading info for ${identifierType} ${identifier}...`).start();
+  const user = (identifier === 'U00') ? {} as User : (
+      await getWebClient()[identifierType + 's'].info({
+        [identifierType]: identifier,
       })
-    ).user;
+    )[identifierType];
 
   if (user) {
-    usersRefetchedThisRun.push(item.user);
-    spinner.succeed(`Downloaded info for user ${item.user} (${user.name})`);
-    return (users[item.user] = user);
+    usersRefetchedThisRun.push(identifier);
+    spinner.succeed(`Downloaded info for ${identifierType} ${identifier} (${user.name})`);
+    return (users[identifier] = user);
   }
 
   return null;
@@ -57,18 +60,18 @@ export async function downloadAvatarForUser(user?: User | null) {
     return;
   }
 
-  const { profile } = user;
+  const img = user.profile?.image_512! || user.icons?.image_72!;
 
-  if (!profile || !profile.image_512) {
+  if (!img) {
     return;
   }
 
   try {
     const filePath = getAvatarFilePath(
       user.id!,
-      path.extname(profile.image_512)
+      path.extname(img)
     );
-    await downloadURL(profile.image_512, filePath, {
+    await downloadURL(img, filePath, {
       authorize: false,
       force: true,
     });

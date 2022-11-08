@@ -130,8 +130,9 @@ export async function downloadExtras(
     }
 
     // Download users and avatars
-    if (message.user) {
-      await downloadUser(message, users);
+    const identifier = message.user || message.bot_id;
+    if (identifier) {
+      await downloadUser(message, users, spinner);
     }
   }
 
