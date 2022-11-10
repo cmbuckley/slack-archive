@@ -190,6 +190,7 @@ const Message: React.FunctionComponent<MessageProps> = (props) => {
   const username = getName(message.user || message.bot_id, users);
   const slackCallbacks = {
     user: ({ id }: { id: string }) => `@${getName(id, users)}`,
+    channel: ({ id, name }: { id: string, name: string }) => `<a href="${id}-0.html">#${name}</a>`,
   };
 
   return (
