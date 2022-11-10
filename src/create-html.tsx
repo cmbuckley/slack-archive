@@ -200,7 +200,7 @@ const Message: React.FunctionComponent<MessageProps> = (props) => {
       <div className="">
         <span className="sender">{username}</span>
         <span className="timestamp">
-          <span className="c-timestamp__label">{formatTimestamp(message)}</span>
+          <span className="c-timestamp__label" title={formatTimestamp(message)}>{formatTimestamp(message, "PPp")}</span>
         </span>
         <br />
         <div
