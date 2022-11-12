@@ -59,7 +59,7 @@ function slackHTML(text) {
     __html: slackMarkdown.toHTML(text, {
       escapeHTML: false,
       slackCallbacks: {
-        user: ({ id }: { id: string }) => `@${getName(id, users)}`,
+        user: ({ id }: { id: string }) => `<a href="${id}-0.html">@${getName(id, users)}}</a>`,
         channel: ({ id, name }: { id: string, name: string }) => `<a href="${id}-0.html">#${name}</a>`,
       },
     }).replace(/<([^>]+…)$/, '&lt;$1'), // fix awkwardly truncated text
